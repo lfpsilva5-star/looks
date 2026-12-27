@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Cabide</title>
-<meta name="claude:search" content="Guarda-roupa digital com estilista de IA, em português. A pessoa fotografa as próprias roupas, a IA identifica cada peça, e o app monta looks para a ocasião descrita, usando só o que já existe no armário. Também guarda looks, registra usos e monta mala de viagem. Visual bordô com arara de latão, cabides e etiquetas. Parecido com Atricent, Cladwell ou closet virtual.">
+<meta name="claude:search" content="Guarda-roupa digital com estilista de IA, em português. A pessoa fotografa as próprias roupas, a IA identifica cada peça e a foto fica com fundo branco e menos amassados, como em loja virtual; o app monta looks para a ocasião descrita, usando só o que já existe no armário. Também guarda looks, registra usos e monta mala de viagem. Visual bordô com arara de latão, cabides e etiquetas. Parecido com Atricent, Cladwell ou closet virtual.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Truculenta:opsz,wght@12..72,600;12..72,800&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#1c0811);--ink:light-dark(#2a0c19,#fbeaf0);--soft:light-dark(#74505f,#cfa9b7);
 --wine:light-dark(#5c1131,#3d0a20);--pink:light-dark(#fbe3ea,#33111f);--line:light-dark(#e9c6d1,#5a2a3d);
---tile:#fdf1f4;--field:light-dark(#fff,#290d19);--tape:#ffce2e;--bad:light-dark(#a5131f,#ff9ea0);
+--tile:#fff;--field:light-dark(#fff,#290d19);--tape:#ffce2e;--bad:light-dark(#a5131f,#ff9ea0);
 --act:light-dark(#5c1131,#ffce2e);--onact:light-dark(#fff,#2a0c19)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -102,7 +102,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:15px;paddi
 /* armário */
 .pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 14px}
 .peca{display:block;text-align:left;padding:0;position:relative}
-.peca .pc{display:block;aspect-ratio:1/1.15;background:var(--tile);border-radius:8px;padding:10px;overflow:hidden}
+.peca .pc,.retrato,.fig{box-shadow:inset 0 0 0 1px #f0d9e1}.peca .pc{display:block;aspect-ratio:1/1.15;background:var(--tile);border-radius:8px;padding:10px;overflow:hidden}
 .peca b{display:block;font-weight:600;font-size:15px;line-height:1.25;margin-top:8px}
 .peca .soft{display:block}
 .peca .selo{position:absolute;top:8px;left:8px;background:#2a0c19;color:#fff;font-size:13px;padding:2px 8px;border-radius:4px}
@@ -152,7 +152,7 @@ dialog[open]{display:flex;flex-direction:column}
   <div class="wrap stack">
     <div id="boasvindas" class="stack" hidden>
       <h2>Comece com cinco peças</h2>
-      <p>Fotografe uma de cada vez, sobre a cama ou no cabide, de preferência em fundo liso. A IA reconhece cada roupa, dá nome, anota cor e tecido e guarda no lugar certo.</p>
+      <p>Fotografe uma de cada vez, sobre a cama ou no cabide, de preferência em fundo liso. A IA reconhece cada roupa, dá nome, anota cor e tecido e guarda no lugar certo. A foto fica com cara de loja: fundo branco e menos amassados.</p>
       <div class="row"><button class="go" data-a="foto">Fotografar roupa</button><button class="alt" data-a="galeria">Escolher fotos do celular</button></div>
       <div class="row"><button class="txt" data-a="demo">Testar com roupas de exemplo</button></div>
     </div>
@@ -171,6 +171,7 @@ dialog[open]{display:flex;flex-direction:column}
 <section id="v-armario" hidden><div class="wrap stack">
   <div class="row sp"><h1>Armário</h1><span class="soft" id="conta"></span></div>
   <div class="row" id="addbar"><button class="go" data-a="foto">Fotografar roupa</button><button class="alt" data-a="galeria">Escolher fotos</button><button class="txt" data-a="semfoto">Cadastrar sem foto</button></div>
+  <div id="velhas" hidden><button></button></div>
   <div id="filas" aria-live="polite"></div>
   <div class="stack" id="filtros"><input id="busca" type="search" aria-label="Buscar no armário" placeholder="Buscar por nome, cor, tecido">
   <div class="chips linha" id="cats"></div></div>
@@ -202,6 +203,7 @@ dialog[open]{display:flex;flex-direction:column}
 <input type="file" id="fFoto" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
 
+<script src="estudio.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -308,6 +310,7 @@ function pintaArmario(){
  const f=filtra(q,S.cat);
  $("pecas").className=f.length?"pecas":"";
  $("pecas").innerHTML=f.length?f.map(p=>cartaoPeca(p,"abre")).join(""):!S.pronto?'<p class="soft">Carregando suas peças</p>':vivos.length?`<div class="vazio-cx"><p>Nenhuma peça com esse filtro.</p><button class="alt" data-a="limpaFiltro">Mostrar todas</button></div>`:`<div class="vazio-cx"><h3>O armário está vazio</h3><p>Fotografe a primeira roupa ou escolha várias fotos de uma vez. Numa foto com mais de uma peça, a IA separa cada uma.</p></div>`;
+ const na=antigas().length;$("velhas").hidden=!na;if(!emLote)$("velhas").innerHTML=`<button class="alt" data-a="antigas">Deixar ${plural(na,"foto antiga","fotos antigas")} com cara de loja</button>`;
  $("filas").innerHTML=S.fila.length?`<div class="filas">${S.fila.map(x=>`<div class="fila ${x.st==="lendo"?"lendo":""}"><img src="${x.url}" alt="">${esc(x.msg)}</div>`).join("")}</div>`:""}
 function filtra(q,c){return S.P.filter(p=>(!c||(c==="fav"?p.fav:c==="lav"?p.lav:p.cat===c))&&(!q||[p.nome,p.cores,p.tecido,p.marca,p.desc,p.notas,p.tipo].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.criado||0)-(a.criado||0))}
 function cartaoPeca(p,a,sel){return `<button class="peca ${p.lav?"lav":""}" data-a="${a}" data-id="${esc(p.id)}" ${sel===undefined?"":`aria-pressed="${sel}"`}><span class="pc">${img(p)}</span>${p.lav?'<span class="selo">Lavando</span>':p.fav?'<span class="selo">Favorita</span>':""}<b>${esc(p.nome)}</b><span class="soft">${p.usos?plural(p.usos,"uso","usos"):"Ainda não usada"}</span></button>`}
@@ -334,14 +337,16 @@ function formPeca(p){const o=(m,v)=>Object.entries(m).map(([k,t])=>`<option valu
  <fieldset><legend>Serve para</legend><div class="chips">${["calor","ameno","frio"].map(t=>`<label><input type="checkbox" id="pT${t}" ${(p.clima||[]).includes(t)?"checked":""}>${TEMPO[t]}</label>`).join("")}</div></fieldset>
  <label>Observações<textarea id="pNotas" rows="2" maxlength="300" placeholder="Ex.: só combina com sapato baixo, aperta na cintura">${esc(p.notas)}</textarea></label>
  <button class="go">Guardar peça</button></form>`}
+const zonaFoto=p=>`<fieldset><legend>Foto</legend><div class="chips"><button data-a="fundo" data-v="rec" data-id="${esc(p.id)}" aria-pressed="${p.usar==="rec"&&!!p.rec}">Foto de loja</button><button data-a="fundo" data-v="foto" data-id="${esc(p.id)}" aria-pressed="${p.usar!=="rec"||!p.rec}">Original</button></div></fieldset>${p.usar==="rec"&&p.rec&&assets?`<fieldset style="margin-top:14px"><legend>Amassados</legend><div class="chips">${FERRO.map((t,i)=>`<button data-a="ferro" data-v="${i}" data-id="${esc(p.id)}" aria-pressed="${p.v===2&&(p.ferro??1)===i}">${t}</button>`).join("")}</div></fieldset>`:""}<p class="soft" id="fmsg" role="status" style="margin-top:8px"></p>`;
 function abrePeca(id){const p=peca(id);if(!p)return;
  folha(p.nome,`<div class="retrato pc">${img(p)}</div>
  ${p.desc?`<p>${esc(p.desc)}</p>`:""}
  <p class="soft">${p.usos?`Usada ${plural(p.usos,"vez","vezes")}, a última em ${dataBR(p.ultimo)}.`:"Ainda sem uso registrado."}${p.preco?` ${p.usos?`Cada uso saiu por ${reais(p.preco/p.usos)}.`:`Custou ${reais(p.preco)}.`}`:""}</p>
  <div class="row"><button class="go" data-a="comEla" data-id="${id}">Montar look com ela</button></div>
  <div class="chips"><button data-a="marca" data-k="fav" data-id="${id}" aria-pressed="${!!p.fav}">Favorita</button><button data-a="marca" data-k="lav" data-id="${id}" aria-pressed="${!!p.lav}">Lavando</button>
- ${p.rec?`<button data-a="fundo" data-id="${id}" aria-pressed="${p.usar==="rec"}">Sem fundo</button>`:""}${p.foto&&sample?`<button data-a="reler" data-id="${id}">Identificar de novo</button>`:""}</div>
+ ${p.foto&&sample?`<button data-a="reler" data-id="${id}">Identificar de novo</button>`:""}</div>
  <details ${p.cat==="outro"?"open":""}><summary style="font-weight:700;min-height:44px;cursor:pointer">Editar dados da peça</summary>${formPeca(p)}</details>
+ ${p.foto?`<div id="zfoto">${zonaFoto(p)}</div>`:""}
  <div id="zonaExc"><button class="txt bad" data-a="excluir" data-id="${id}">Excluir peça</button></div>`)}
 
 function editor(){const e=S.ed;folha(e.novo?"Montar look":"Editar look",`${e.pecas.length?fig(e.pecas,"e"):'<div class="vazio-cx"><p>Escolha as peças. Uma parte de cima, uma de baixo e um calçado já formam um look.</p></div>'}
@@ -398,9 +403,9 @@ Responda só com JSON: {"looks":[{"nome":"até 5 palavras","pecas":["P1","P7"],"
 const PROMPT_FOTO=n=>`Você cataloga roupas para um guarda-roupa digital. ${n>1?`São ${n} fotos, na ordem em que aparecem.`:"É uma foto."} Em cada uma, identifique as peças de vestuário, calçados, bolsas e acessórios que são o assunto da foto. Ignore cabide, móveis, objetos e roupas de fundo. Um par de sapatos é uma peça. Se alguém estiver vestindo as peças, liste cada uma e não descreva a pessoa.
 Responda só com JSON: uma lista com exatamente ${n} elemento(s), um por foto, na ordem: {"pecas":[{...}]}. Foto sem roupa: {"pecas":[]}.
 Cada peça:
-{"nome":"curto, com tipo e cor, ex.: Camisa social azul-clara","cat":"cima|baixo|unica|sobre|calcado|bolsa|acessorio","tipo":"ex.: camisa social","cores":"ex.: azul-claro e branco","hex":"#rrggbb da cor dominante","tecido":"provável, ou vazio","form":1 a 5 (1 esporte/casa, 2 casual, 3 casual arrumado, 4 social, 5 gala),"clima":["calor","ameno","frio"] só os adequados,"marca":"só se legível, senão vazio","desc":"uma frase: corte, estampa, detalhes que importam para combinar","box":[x0,y0,x1,y1] frações de 0 a 1 da foto, folgadas em volta da peça}
+{"nome":"curto, com tipo e cor, ex.: Camisa social azul-clara","cat":"cima|baixo|unica|sobre|calcado|bolsa|acessorio","tipo":"ex.: camisa social","cores":"ex.: azul-claro e branco","hex":"#rrggbb da cor dominante","tecido":"provável, ou vazio","form":1 a 5 (1 esporte/casa, 2 casual, 3 casual arrumado, 4 social, 5 gala),"clima":["calor","ameno","frio"] só os adequados,"marca":"só se legível, senão vazio","liso":true se o tecido é de uma cor só, false se tem estampa, listra, xadrez, renda, tricô trançado, matelassê ou texto,"desc":"uma frase: corte, estampa, detalhes que importam para combinar","box":[x0,y0,x1,y1] frações de 0 a 1 da foto, folgadas em volta da peça}
 "sobre" é casaco, blazer, jaqueta ou cardigã. "unica" é vestido ou macacão.`;
-function limpa(j){const s=(v,n)=>typeof v==="string"?v.slice(0,n):"";const f=Math.round(+j.form);return{nome:s(j.nome,80)||"Peça sem nome",cat:CATS[j.cat]?j.cat:"outro",tipo:s(j.tipo,60),cores:s(j.cores,80),hex:hexOk(j.hex),tecido:s(j.tecido,60),form:f>=1&&f<=5?f:2,clima:Array.isArray(j.clima)?j.clima.filter(c=>["calor","ameno","frio"].includes(c)):[],marca:s(j.marca,60),desc:s(j.desc,300)}}
+function limpa(j){const s=(v,n)=>typeof v==="string"?v.slice(0,n):"";const f=Math.round(+j.form);return{nome:s(j.nome,80)||"Peça sem nome",cat:CATS[j.cat]?j.cat:"outro",tipo:s(j.tipo,60),cores:s(j.cores,80),hex:hexOk(j.hex),tecido:s(j.tecido,60),form:f>=1&&f<=5?f:2,clima:Array.isArray(j.clima)?j.clima.filter(c=>["calor","ameno","frio"].includes(c)):[],marca:s(j.marca,60),desc:s(j.desc,300),liso:j.liso!==false}}
 
 /* ---------- fotos ---------- */
 const blobDe=(c,t,q)=>new Promise((r,x)=>c.toBlob(b=>b?r(b):x({code:"image_rejected"}),t,q));
@@ -421,9 +426,25 @@ function semFundo(c){const w=c.width,h=c.height,o=document.createElement("canvas
  if(n<N*.12||n>N*.9||cen>ct*.45)return null;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i;if(fora[p]){d[p*4+3]=0;continue}let v=0;if(i)v+=fora[p-1];if(i<w-1)v+=fora[p+1];if(j)v+=fora[p-w];if(j<h-1)v+=fora[p+w];if(v)d[p*4+3]=v>2?0:v>1?110:180}
  x.putImageData(im,0,0);return o}
+const FERRO=["Manter","Suavizar","Alisar bem"];
+/* foto de loja; se o estúdio não carregar ou não achar a peça, tenta o recorte simples de fundo liso */
+async function loja(c,ferro,liso){let o=null,cheio=true;try{o=await Estudio.prepara(c,{ferro,liso})}catch(e){console.warn("estúdio indisponível",e);cheio=false}return{c:o||semFundo(c),v:cheio?2:1}}
 async function sobe(b){for(let k=0;;k++)try{return(await assets.upload(b)).id}catch(e){if(e.code!=="store_unavailable"||k)throw e;await new Promise(r=>setTimeout(r,900))}}
+function mostraFoto(p){if(!$("zfoto")||$("fpeca")?.dataset.id!==p.id)return;$("corpo").querySelector(".retrato").innerHTML=img(p);$("zfoto").innerHTML=zonaFoto(p)}
+const antigas=()=>assets&&!S.demo?S.P.filter(p=>p.foto&&p.v!==2):[];
+let refazendo=false,emLote=false;
+async function refazFoto(id,ferro,quieto){const p=peca(id);if(!p?.foto||!assets||refazendo)return false;refazendo=true;const m=t=>{if($("fmsg")&&$("fpeca")?.dataset.id===id)$("fmsg").textContent=t};
+ try{m("Preparando a foto. Leva alguns segundos.");for(const b of $("zfoto")?.querySelectorAll("button")||[])b.disabled=true;
+  const r=await fetch("/_blob/"+encodeURIComponent(p.foto));if(!r.ok)throw 0;
+  const{c,v}=await loja(await carrega(await r.blob()),ferro,p.liso!==false);
+  if(v<2)throw 0;
+  const rec=c?await sobe(await blobDe(c,"image/webp",.92)):null,at=peca(id);if(!at){if(rec)assets.delete(rec).catch(()=>{});return false}
+  const n={...at,v,ferro,rec:rec||at.rec||null,usar:rec?"rec":at.usar||"foto"};if(!await grava("P",n)){if(rec)assets.delete(rec).catch(()=>{});return false}
+  if(!S.demo&&db)S.P=S.P.map(x=>x.id===id?n:x);if(rec&&at.rec)assets.delete(at.rec).catch(()=>{});
+  mostraFoto(n);if(!rec&&!quieto)m("Não encontrei a roupa nesta foto. Tente fotografar com ela inteira e mais contraste com o fundo.");return true
+ }catch{if(peca(id))mostraFoto(peca(id));m("Não foi possível preparar a foto. Confira a conexão e tente de novo.");return false}finally{refazendo=false}}
 let ocupado=Promise.resolve();
-function recebe(files){files=[...files].slice(0,40);if(!files.length)return;if(S.demo)sairDemo();
+function recebe(files){files=[...files].slice(0,40);if(!files.length)return;Estudio.aquece();if(S.demo)sairDemo();
  if(!assets){toast("Para guardar fotos, abra a página no Claude com a conta dona dela.");return}
  const novas=files.map(f=>({f,url:URL.createObjectURL(f),st:"lendo",msg:"Na fila"}));S.fila.push(...novas);S.cat="";ir("armario");ocupado=ocupado.then(()=>processa(novas)).catch(()=>{})}
 async function processa(fs){const lote=Math.max(1,Math.min(4,maxImg||1));let ok=0,semIA=null;
@@ -435,8 +456,8 @@ async function processa(fs){const lote=Math.max(1,Math.min(4,maxImg||1));let ok=
   for(let k=0;k<bons.length;k++){const x=bons[k],achou=r?(r[k]?.pecas||[]).slice(0,8):[{nome:"Peça a identificar",cat:"outro"}];
    if(!achou.length){x.st="erro";x.msg="Sem roupa na foto";pintaArmario();continue}
    x.msg="Guardando";pintaArmario();
-   try{for(const j of achou){const co=corta(x.c,j.box),sf=semFundo(co),fo=await sobe(await blobDe(co,"image/jpeg",.86)),rec=sf?await sobe(await blobDe(sf,"image/webp",.9)):null;
-     if(!await grava("P",{id:nid(),...limpa(j),foto:fo,rec,usar:rec?"rec":"foto",criado:Date.now(),usos:0}))throw 0;ok++}
+   try{for(const j of achou){const co=corta(x.c,j.box),li=limpa(j);x.msg="Preparando a foto";pintaArmario();const{c:sf,v}=await loja(co,1,li.liso),fo=await sobe(await blobDe(co,"image/jpeg",.86)),rec=sf?await sobe(await blobDe(sf,"image/webp",.9)):null;
+     if(!await grava("P",{id:nid(),...li,v,ferro:1,foto:fo,rec,usar:rec?"rec":"foto",criado:Date.now(),usos:0}))throw 0;ok++}
     x.st="ok"}catch(e){x.st="erro";x.msg=e?.code==="quota_or_state"?"Sem espaço":"Não salvou"}
    x.c=x.b=null;if(x.st==="ok"){S.fila=S.fila.filter(y=>y!==x);URL.revokeObjectURL(x.url)}pintaArmario()}}
  if(semIA)toast((ok?"As fotos foram guardadas, mas sem identificação. ":"")+ERRO(semIA));else if(ok)toast(plural(ok,"peça guardada","peças guardadas")+". Toque nela para conferir os dados.");
@@ -478,7 +499,9 @@ const A={
  cat(b){S.cat=b.dataset.v;const x=$("cats").scrollLeft;pintaArmario();$("cats").scrollLeft=x},limpaFiltro(){S.cat="";$("busca").value="";pintaArmario()},
  abre:b=>abrePeca(b.dataset.id),semfoto(){folha("Cadastrar sem foto",'<p class="soft">Um desenho na cor escolhida representa a peça.</p>'+formPeca({id:"",nome:"",cat:"cima",form:2,clima:["calor","ameno"]}))},
  async marca(b){const p=peca(b.dataset.id),k=b.dataset.k,v=!p[k];b.setAttribute("aria-pressed",v);if(!await grava("P",{...p,[k]:v}))b.setAttribute("aria-pressed",!v)},
- async fundo(b){const p=peca(b.dataset.id),n={...p,usar:p.usar==="rec"?"foto":"rec"};b.setAttribute("aria-pressed",n.usar==="rec");$("corpo").querySelector(".retrato").innerHTML=img(n);await grava("P",n)},
+ async fundo(b){const p=peca(b.dataset.id);if(b.dataset.v==="rec"&&!p.rec)return refazFoto(p.id,1);const n={...p,usar:b.dataset.v};mostraFoto(n);await grava("P",n)},
+ ferro:b=>refazFoto(b.dataset.id,+b.dataset.v),
+ async antigas(b){const ps=antigas();emLote=b.disabled=true;let ok=0;for(const p of ps){b.textContent=`Preparando ${ok+1} de ${ps.length}`;if(!await refazFoto(p.id,1,true))break;ok++}emLote=false;toast(ok?plural(ok,"foto pronta","fotos prontas")+".":"Não foi possível preparar as fotos agora. Tente de novo.");pintaArmario()},
  async reler(b){const id=b.dataset.id;b.disabled=true;b.textContent="Identificando";try{const bl=await(await fetch("/_blob/"+peca(id).foto)).blob(),r=await pede(PROMPT_FOTO(1),{images:[bl]}),j=(Array.isArray(r)?r[0]:r)?.pecas?.[0];if(!j)throw{code:"image_rejected"};const n={...peca(id),...limpa(j)};if(await grava("P",n)){if(!S.demo&&db)S.P=S.P.map(p=>p.id===id?n:p);if($("folha").open)abrePeca(id);toast("Dados atualizados.")}}catch(e){toast(ERRO(e));b.disabled=false;b.textContent="Identificar de novo"}},
  excluir(b){confirma(`Excluir ${peca(b.dataset.id).nome} e a foto dela? Não dá para desfazer.`,"Excluir peça","excluirJa",b.dataset.id)},
  async excluirJa(b){const p=peca(b.dataset.id);if(p&&await apaga("P",p.id)){S.anc=S.anc.filter(x=>x!==p.id);if(!S.demo&&assets)for(const f of[p.foto,p.rec])if(f)assets.delete(f).catch(()=>{});fecha();toast("Peça excluída.")}},
